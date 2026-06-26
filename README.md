@@ -62,7 +62,6 @@
 mockigo/
 ├── Makefile                          # Build, test, lint targets
 ├── go.mod / go.sum                   # Go module dependencies
-├── mockigo                           # Pre-compiled binary
 ├── cmd/mockigo/
 │   ├── main.go                       # Entry point
 │   └── app.go                        # App lifecycle & repo initialization
@@ -124,10 +123,7 @@ mockigo/
 ### Run
 
 ```bash
-# Using the pre-compiled binary
-./mockigo
-
-# Or build & run from source
+# build & run from source
 make run
 
 # Or run directly with Go
