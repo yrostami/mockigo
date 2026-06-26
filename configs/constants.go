@@ -14,7 +14,7 @@ const (
 	MongoDBTLSEnabled          = "mongodb.tls.enabled"
 	MongoDBTLSInsecure         = "mongodb.tls.insecure"
 	MongoDBConnectTimeout      = "mongodb.connecttimeout"
-	SQLiteConnectionURL        = "sqlite.file-path"
+	SQLiteFilePath             = "sqlite.file-path"
 	SQLDBHost                  = "sqldb.host"
 	SQLDBPort                  = "sqldb.port"
 	SQLDBName                  = "sqldb.name"

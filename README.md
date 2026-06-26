@@ -173,7 +173,7 @@ Mockigo uses `.properties` files for configuration. The loading order is:
 | `database.type` | `inmemory` | Database backend: `inmemory`, `sqlite`, `mysql`, `postgres`, `mongodb` |
 | `server.port` | `8080` | HTTP server listen port |
 | `log.level` | `info` | Log level: `debug`, `info`, `warn`, `error` |
-| `sqlite.urlfile-path` | `mockigo.db` | SQLite database file path |
+| `sqlite.file-path` | `mockigo.db` | SQLite database file path |
 | `sqldb.host` | `localhost` | SQL database host (MySQL/PostgreSQL) |
 | `sqldb.port` | `3306` | SQL database port (3306 MySQL / 5432 PostgreSQL) |
 | `sqldb.name` | `mockigo` | SQL database name |

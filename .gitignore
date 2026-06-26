@@ -1,4 +1,4 @@
-mockigo
+./mockigo
 coverage.out
 *.db
 *.db-journal
