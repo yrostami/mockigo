@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockigo Admin</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Mockigo</h1>
+    <button class="btn-primary" onclick="openAddModal()">+ New Mock</button>
+  </header>
+
+  <div class="search-bar">
+    <input id="search-path" placeholder="Filter by path..." oninput="onSearchInput()">
+    <select id="search-method" onchange="loadEndpoints()">
+      <option value="">All Methods</option>
+      <option value="GET">GET</option>
+      <option value="POST">POST</option>
+      <option value="PUT">PUT</option>
+      <option value="PATCH">PATCH</option>
+      <option value="DELETE">DELETE</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Path</th>
+        <th>Method</th>
+        <th>Request Body</th>
+        <th>Response Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="endpoint-tbody">
+    </tbody>
+  </table>
+  <div class="empty-state" style="display:none">
+    No mock endpoints configured yet.
+  </div>
+
+  <!-- Add Modal -->
+  <div class="modal-overlay" id="add-modal">
+    <div class="modal">
+      <h2 id="add-modal-title">New Mock Endpoint</h2>
+      <form id="add-form" onsubmit="event.preventDefault();">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Path*</label>
+            <input name="path" placeholder="/api/foo" required>
+          </div>
+          <div class="form-group">
+            <label>Method*</label>
+            <select name="method">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Request Body Type</label>
+            <select name="bodyType" onchange="toggleBodyType('add')">
+              <option value="none">none</option>
+              <option value="json">json</option>
+              <option value="xml">xml</option>
+              <option value="text">text</option>
+              <option value="form-urlencoded">form-urlencoded</option>
+            </select>
+          </div>
+          <div class="form-group" id="add-match-exact" style="display:none">
+            <label>Match Exact</label>
+            <input type="checkbox" name="matchExact">
+          </div>
+        </div>
+
+        <div class="form-group" id="add-body-content" style="display:none">
+          <label>Request Body</label>
+          <textarea name="requestBody"></textarea>
+        </div>
+        <div class="form-group" id="add-form-body-content" style="display:none">
+          <label>Request Body (Form)</label>
+          <div id="add-form-body-rows"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addFormBodyRow('add', '', '')" style="margin-top:4px">+ Add Field</button>
+        </div>
+
+        <div class="form-group">
+          <label>Request Headers</label>
+          <div id="add-request-headers"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addHeaderRow('add', 'request', '', '')" style="margin-top:4px">+ Add Header</button>
+        </div>
+
+        <div class="form-group">
+          <label>Response Status</label>
+          <input name="status" type="number" value="200">
+        </div>
+
+        <div class="form-group">
+          <label>Response Headers</label>
+          <div id="add-response-headers"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addHeaderRow('add', 'response', '', '')" style="margin-top:4px">+ Add Header</button>
+        </div>
+
+        <div class="form-group">
+          <label>Response Body</label>
+          <textarea name="responseBody"></textarea>
+        </div>
+      </form>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeAdd()">Cancel</button>
+        <button class="btn-primary" onclick="saveAdd()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <h2 id="edit-modal-title">Edit Mock Endpoint</h2>
+      <form id="edit-form" onsubmit="event.preventDefault();">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Path*</label>
+            <input name="path" placeholder="/api/foo" required>
+          </div>
+          <div class="form-group">
+            <label>Method*</label>
+            <select name="method">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Request Body Type</label>
+            <select name="bodyType" onchange="toggleBodyType('edit')">
+              <option value="none">none</option>
+              <option value="json">json</option>
+              <option value="xml">xml</option>
+              <option value="text">text</option>
+              <option value="form-urlencoded">form-urlencoded</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-match-exact" style="display:none">
+            <label>Match Exact</label>
+            <input type="checkbox" name="matchExact">
+          </div>
+        </div>
+
+        <div class="form-group" id="edit-body-content" style="display:none">
+          <label>Request Body</label>
+          <textarea name="requestBody"></textarea>
+        </div>
+        <div class="form-group" id="edit-form-body-content" style="display:none">
+          <label>Request Body (Form)</label>
+          <div id="edit-form-body-rows"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addFormBodyRow('edit', '', '')" style="margin-top:4px">+ Add Field</button>
+        </div>
+
+        <div class="form-group">
+          <label>Request Headers</label>
+          <div id="edit-request-headers"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addHeaderRow('edit', 'request', '', '')" style="margin-top:4px">+ Add Header</button>
+        </div>
+
+        <div class="form-group">
+          <label>Response Status</label>
+          <input name="status" type="number" value="200">
+        </div>
+
+        <div class="form-group">
+          <label>Response Headers</label>
+          <div id="edit-response-headers"></div>
+          <button type="button" class="btn-sm btn-secondary" onclick="addHeaderRow('edit', 'response', '', '')" style="margin-top:4px">+ Add Header</button>
+        </div>
+
+        <div class="form-group">
+          <label>Response Body</label>
+          <textarea name="responseBody"></textarea>
+        </div>
+      </form>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeEdit()">Cancel</button>
+        <button class="btn-primary" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

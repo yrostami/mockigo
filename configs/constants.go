@@ -1,0 +1,28 @@
+package configs
+
+const (
+	DatabaseType               = "database.type"
+	ServerPort                 = "server.port"
+	LogLevel                   = "log.level"
+	MongoDBHost                = "mongodb.host"
+	MongoDBPort                = "mongodb.port"
+	MongoDBUsername            = "mongodb.username"
+	MongoDBPassword            = "mongodb.password"
+	MongoDBDatabase            = "mongodb.database"
+	MongoDBAuthSource          = "mongodb.authsource"
+	MongoDBReplicaSet          = "mongodb.replicaset"
+	MongoDBTLSEnabled          = "mongodb.tls.enabled"
+	MongoDBTLSInsecure         = "mongodb.tls.insecure"
+	MongoDBConnectTimeout      = "mongodb.connecttimeout"
+	SQLiteConnectionURL        = "sqlite.file-path"
+	SQLDBHost                  = "sqldb.host"
+	SQLDBPort                  = "sqldb.port"
+	SQLDBName                  = "sqldb.name"
+	SQLDBUsername              = "sqldb.username"
+	SQLDBPassword              = "sqldb.password"
+	SQLDBSSLMode               = "sqldb.sslmode"
+	SQLDBMaxOpenConns          = "sqldb.maxopenconns"
+	SQLDBMaxIdleConns          = "sqldb.maxidleconns"
+	SQLDBConnMaxLifetime       = "sqldb.connmaxlifetime"
+	ExternalConfigsDefaultName = "configs.properties"
+)
