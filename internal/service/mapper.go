@@ -1,13 +1,13 @@
 package service
 
 import (
-	entities "mockigo/internal/entity"
+	"mockigo/internal/entity"
 )
 
 type MockEndpointDataMapper struct {
 }
 
-func (m MockEndpointDataMapper) toResponseModel(response entities.MockResponse) MockResponseModel {
+func (m MockEndpointDataMapper) toResponseModel(response entity.MockResponse) MockResponseModel {
 	return MockResponseModel{
 		Status:  response.Status,
 		Headers: response.Headers,
@@ -15,74 +15,74 @@ func (m MockEndpointDataMapper) toResponseModel(response entities.MockResponse) 
 	}
 }
 
-func (m MockEndpointDataMapper) toMockEndpoint(model MockEndpointModel) entities.MockEndpoint {
-	mockEntity := entities.MockEndpoint{
-		Uid:    model.Uid,
-		Method: model.Method,
-		Path:   model.Path,
+func (m MockEndpointDataMapper) toMockEndpoint(endpointModel MockEndpointModel) entity.MockEndpoint {
+	mockEntity := entity.MockEndpoint{
+		Uid:    endpointModel.Uid,
+		Method: endpointModel.Method,
+		Path:   endpointModel.Path,
 
-		Request: entities.MockRequest{
-			Headers: model.Request.Headers,
+		Request: entity.MockRequest{
+			Headers: endpointModel.Request.Headers,
 		},
 
-		Response: entities.MockResponse{
-			Status:  model.Response.Status,
-			Headers: model.Response.Headers,
-			Body:    model.Response.Body,
+		Response: entity.MockResponse{
+			Status:  endpointModel.Response.Status,
+			Headers: endpointModel.Response.Headers,
+			Body:    endpointModel.Response.Body,
 		},
 	}
 
-	if model.Request.Body != nil {
-		mockEntity.Request.Body = &entities.MockRequestBody{
-			Type:         model.Request.Body.Type,
-			MatchesExact: model.Request.Body.MatchesExact,
-			Content:      model.Request.Body.Content,
+	if endpointModel.Request.Body != nil {
+		mockEntity.Request.Body = &entity.MockRequestBody{
+			Type:         endpointModel.Request.Body.Type,
+			MatchesExact: endpointModel.Request.Body.MatchesExact,
+			Content:      endpointModel.Request.Body.Content,
 		}
 	}
 
 	return mockEntity
 }
 
-func (m MockEndpointDataMapper) toMockRequestModel(entityReq entities.MockRequest) MockRequestModel {
-	model := MockRequestModel{
-		Headers: entityReq.Headers,
+func (m MockEndpointDataMapper) toMockRequestModel(mockReq entity.MockRequest) MockRequestModel {
+	mockReqModel := MockRequestModel{
+		Headers: mockReq.Headers,
 	}
-	if entityReq.Body != nil {
-		model.Body = &MockRequestBodyModel{
-			Type:         entityReq.Body.Type,
-			MatchesExact: entityReq.Body.MatchesExact,
-			Content:      entityReq.Body.Content,
+	if mockReq.Body != nil {
+		mockReqModel.Body = &MockRequestBodyModel{
+			Type:         mockReq.Body.Type,
+			MatchesExact: mockReq.Body.MatchesExact,
+			Content:      mockReq.Body.Content,
 		}
 	}
-	return model
+	return mockReqModel
 }
 
-func (m MockEndpointDataMapper) toMockEndpointModel(entity entities.MockEndpoint) MockEndpointModel {
-	model := MockEndpointModel{
-		Uid:    entity.Uid,
-		Method: entity.Method,
-		Path:   entity.Path,
+func (m MockEndpointDataMapper) toMockEndpointModel(endpoint entity.MockEndpoint) MockEndpointModel {
+	endpointModel := MockEndpointModel{
+		Uid:    endpoint.Uid,
+		Method: endpoint.Method,
+		Path:   endpoint.Path,
 
-		Request: m.toMockRequestModel(entity.Request),
+		Request: m.toMockRequestModel(endpoint.Request),
 
 		Response: MockResponseModel{
-			Status:  entity.Response.Status,
-			Headers: entity.Response.Headers,
-			Body:    entity.Response.Body,
+			Status:  endpoint.Response.Status,
+			Headers: endpoint.Response.Headers,
+			Body:    endpoint.Response.Body,
 		},
 	}
 
-	return model
+	return endpointModel
 }
 
-func (m MockEndpointDataMapper) toMockEndpointModelList(entityList []entities.MockEndpoint) []MockEndpointModel {
-	if len(entityList) == 0 {
+func (m MockEndpointDataMapper) toMockEndpointModelList(endpoints []entity.MockEndpoint) []MockEndpointModel {
+	if len(endpoints) == 0 {
 		return nil
 	}
-	models := make([]MockEndpointModel, 0, len(entityList))
+	endpointModels := make([]MockEndpointModel, 0, len(endpoints))
 
-	for _, entity := range entityList {
-		models = append(models, m.toMockEndpointModel(entity))
+	for _, endpoint := range endpoints {
+		endpointModels = append(endpointModels, m.toMockEndpointModel(endpoint))
 	}
-	return models
+	return endpointModels
 }
