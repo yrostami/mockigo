@@ -10,21 +10,31 @@ import (
 	"strings"
 )
 
-func NewMockEndpointService(repo repository.MockEndpointRepository, dataMapper MockEndpointDataMapper) *MockEndpointService {
-	return &MockEndpointService{dataMapper: dataMapper, repo: repo}
+// MockEndpointService defines the interface for mock endpoint CRUD and request matching.
+type MockEndpointService interface {
+	Add(model MockEndpointModel) (MockEndpointModel, error)
+	SearchByPathAndMethod(path, method string, page, size int32) ([]MockEndpointModel, error)
+	Update(id string, mock MockEndpointModel) (MockEndpointModel, error)
+	Delete(id string) error
+	Responde(request Request) (MockResponseModel, error)
 }
 
-// MockEndpointService handles CRUD operations for mock endpoints.
-type MockEndpointService struct {
+// NewMockEndpointService creates a new MockEndpointServiceImpl with the given repository and data mapper.
+func NewMockEndpointService(repo repository.MockEndpointRepository, dataMapper MockEndpointDataMapper) *MockEndpointServiceImpl {
+	return &MockEndpointServiceImpl{dataMapper: dataMapper, repo: repo}
+}
+
+// MockEndpointServiceImpl handles CRUD operations for mock endpoints.
+type MockEndpointServiceImpl struct {
 	dataMapper MockEndpointDataMapper
 	repo       repository.MockEndpointRepository
 }
 
 // Add creates a new mock endpoint, persists it, and returns the model with its assigned UID.
-func (s *MockEndpointService) Add(model MockEndpointModel) (MockEndpointModel, error) {
+func (m *MockEndpointServiceImpl) Add(model MockEndpointModel) (MockEndpointModel, error) {
 	normalizeEndpointModel(&model)
-	mockEndpointEntity := s.dataMapper.toMockEndpoint(model)
-	err := s.repo.Save(&mockEndpointEntity)
+	mockEndpointEntity := m.dataMapper.toMockEndpoint(model)
+	err := m.repo.Save(&mockEndpointEntity)
 	if err != nil {
 		return MockEndpointModel{}, mkgoErrs.InternalError{Err: err}
 	}
@@ -33,22 +43,22 @@ func (s *MockEndpointService) Add(model MockEndpointModel) (MockEndpointModel, e
 }
 
 // Responde finds the best matching mock response for the given request based on matching level.
-func (s *MockEndpointService) Responde(request Request) (MockResponseModel, error) {
-	mockEndpoints, err := s.repo.FindAllByPathAndMethod(request.Path, request.Method)
+func (m *MockEndpointServiceImpl) Responde(request Request) (MockResponseModel, error) {
+	mockEndpoints, err := m.repo.FindAllByPathAndMethod(request.Path, request.Method)
 	if err != nil {
 		slog.Error("error while fetching all mock endpoints by the URL path and method")
 		return MockResponseModel{}, mkgoErrs.InternalError{}
 	}
-	return s.getBestMatchingResponse(mockEndpoints, request)
+	return m.getBestMatchingResponse(mockEndpoints, request)
 }
 
-func (s *MockEndpointService) getBestMatchingResponse(mockEndpoints []entities.MockEndpoint, request Request) (MockResponseModel, error) {
+func (m *MockEndpointServiceImpl) getBestMatchingResponse(mockEndpoints []entities.MockEndpoint, request Request) (MockResponseModel, error) {
 	var bestMatch entities.MockResponse
 	var bestLevel MatchingLevel = MatchingLevelNotMatched
 
 	for _, ep := range mockEndpoints {
-		requestModel := s.dataMapper.toMockRequestModel(ep.Request)
-		level, err := matchMockRequest(requestModel, request.Headers, request.Content)
+		requestModel := m.dataMapper.toMockRequestModel(ep.Request)
+		level, err := m.matchMockRequest(requestModel, request.Headers, request.Content)
 		if err != nil {
 			return MockResponseModel{}, err
 		}
@@ -63,11 +73,11 @@ func (s *MockEndpointService) getBestMatchingResponse(mockEndpoints []entities.M
 		return MockResponseModel{}, mkgoErrs.NotFoundError{}
 	}
 
-	return s.dataMapper.toResponseModel(bestMatch), nil
+	return m.dataMapper.toResponseModel(bestMatch), nil
 }
 
 // GetAll returns all stored mock endpoints by the provided path and method with pagination (page, size).
-func (m *MockEndpointService) SearchByPathAndMethod(path, method string, page, size int32) ([]MockEndpointModel, error) {
+func (m *MockEndpointServiceImpl) SearchByPathAndMethod(path, method string, page, size int32) ([]MockEndpointModel, error) {
 	var err error
 	var results []entities.MockEndpoint
 
@@ -89,7 +99,7 @@ func (m *MockEndpointService) SearchByPathAndMethod(path, method string, page, s
 }
 
 // Update replaces the stored mock endpoint identified by id with the provided mock.
-func (m *MockEndpointService) Update(id string, mock MockEndpointModel) (MockEndpointModel, error) {
+func (m *MockEndpointServiceImpl) Update(id string, mock MockEndpointModel) (MockEndpointModel, error) {
 	normalizeEndpointModel(&mock)
 	mock.Uid = id
 	mockEndpointEntity := m.dataMapper.toMockEndpoint(mock)
@@ -100,7 +110,7 @@ func (m *MockEndpointService) Update(id string, mock MockEndpointModel) (MockEnd
 }
 
 // Delete removes the stored mock endpoint identified by id.
-func (m *MockEndpointService) Delete(id string) error {
+func (m *MockEndpointServiceImpl) Delete(id string) error {
 	_, err := m.repo.DeleteById(id)
 	return err
 }
@@ -133,7 +143,7 @@ func normalizeHeaders(h map[string][]string) map[string][]string {
 // matchMockRequest compares a stored mock request criteria against incoming headers and body.
 // Returns true if the criteria match, false otherwise.
 // If the stored mock has nil Body, body is not required. Headers must match exactly.
-func matchMockRequest(mockReq MockRequestModel, headers map[string][]string, body string) (MatchingLevel, error) {
+func (m *MockEndpointServiceImpl) matchMockRequest(mockReq MockRequestModel, headers map[string][]string, body string) (MatchingLevel, error) {
 	// compare headers
 	mockHeaders := normalizeHeaders(mockReq.Headers)
 	inputHeaders := normalizeHeaders(headers)

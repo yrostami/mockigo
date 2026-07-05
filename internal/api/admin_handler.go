@@ -10,11 +10,11 @@ import (
 )
 
 type AdminHandler struct {
-	mockService *service.MockEndpointService
+	mockService service.MockEndpointService
 	mapper      MockEndpointHandlerDataMapper
 }
 
-func NewAdminHandler(mockService *service.MockEndpointService, mapper MockEndpointHandlerDataMapper) *AdminHandler {
+func NewAdminHandler(mockService service.MockEndpointService, mapper MockEndpointHandlerDataMapper) *AdminHandler {
 	return &AdminHandler{mockService: mockService, mapper: mapper}
 }
 

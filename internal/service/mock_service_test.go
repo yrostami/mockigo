@@ -6,11 +6,12 @@ import (
 	"mockigo/internal/entity"
 	mkgoErr "mockigo/internal/error"
 	"mockigo/internal/repository"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func newTestService() (*MockEndpointService, *repository.MockEndpointInMemoryRepository) {
+func newTestService() (*MockEndpointServiceImpl, *repository.MockEndpointInMemoryRepository) {
 	repo := &repository.MockEndpointInMemoryRepository{}
 	mapper := MockEndpointDataMapper{}
 	return NewMockEndpointService(repo, mapper), repo
@@ -70,7 +71,7 @@ func TestMockEndpointService_Add(t *testing.T) {
 	})
 
 	t.Run("repository error returns internal error", func(t *testing.T) {
-		service := &MockEndpointService{
+		service := &MockEndpointServiceImpl{
 			dataMapper: MockEndpointDataMapper{},
 			repo:       &failingRepo{},
 		}
@@ -183,7 +184,7 @@ func TestMockEndpointService_Responde(t *testing.T) {
 	})
 
 	t.Run("repository error returns internal error", func(t *testing.T) {
-		service := &MockEndpointService{
+		service := &MockEndpointServiceImpl{
 			dataMapper: MockEndpointDataMapper{},
 			repo:       &failingRepo{},
 		}
@@ -239,7 +240,7 @@ func TestMockEndpointService_SearchByPathAndMethod(t *testing.T) {
 	})
 
 	t.Run("repository error", func(t *testing.T) {
-		service := &MockEndpointService{
+		service := &MockEndpointServiceImpl{
 			dataMapper: MockEndpointDataMapper{},
 			repo:       &failingRepo{},
 		}
@@ -391,12 +392,12 @@ func TestNormalizeHeaders(t *testing.T) {
 
 func TestMatchMockRequest(t *testing.T) {
 	testCases := []struct {
-		name           string
-		mockReq        MockRequestModel
-		inputHeaders   map[string][]string
-		inputBody      string
-		expectedLevel  MatchingLevel
-		expectedError  bool
+		name          string
+		mockReq       MockRequestModel
+		inputHeaders  map[string][]string
+		inputBody     string
+		expectedLevel MatchingLevel
+		expectedError bool
 	}{
 		{
 			name: "no criteria matches any request",
@@ -404,8 +405,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: nil,
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "",
 			expectedLevel: MatchingLevelMatchByURL,
 			expectedError: false,
 		},
@@ -415,8 +416,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Content-Type": {"application/json"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Content-Type": {"application/json"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Content-Type": {"application/json"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelMatchByHeaders,
 			expectedError: false,
 		},
@@ -426,8 +427,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Content-Type": {"application/json"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
@@ -437,8 +438,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Content-Type": {"application/json"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Content-Type": {"text/plain"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Content-Type": {"text/plain"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
@@ -448,8 +449,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Content-Type": {"application/json"}, "X-Custom": {"value"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Content-Type": {"application/json"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Content-Type": {"application/json"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
@@ -463,8 +464,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: false,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    `{"filter": "active", "extra": "value"}`,
+			inputHeaders:  map[string][]string{},
+			inputBody:     `{"filter": "active", "extra": "value"}`,
 			expectedLevel: MatchingLevelMatchByBodySubset,
 			expectedError: false,
 		},
@@ -478,8 +479,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: true,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    `{"filter": "active"}`,
+			inputHeaders:  map[string][]string{},
+			inputBody:     `{"filter": "active"}`,
 			expectedLevel: MatchingLevelMatchByBodyExact,
 			expectedError: false,
 		},
@@ -493,8 +494,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: true,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    `{"filter": "inactive"}`,
+			inputHeaders:  map[string][]string{},
+			inputBody:     `{"filter": "inactive"}`,
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
@@ -508,8 +509,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: false,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
@@ -523,8 +524,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: false,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    `<root><item>value</item><extra>data</extra></root>`,
+			inputHeaders:  map[string][]string{},
+			inputBody:     `<root><item>value</item><extra>data</extra></root>`,
 			expectedLevel: MatchingLevelMatchByBodySubset,
 			expectedError: false,
 		},
@@ -538,8 +539,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: false,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "key1=value1&key2=value2&key3=value3",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "key1=value1&key2=value2&key3=value3",
 			expectedLevel: MatchingLevelMatchByBodySubset,
 			expectedError: false,
 		},
@@ -553,8 +554,8 @@ func TestMatchMockRequest(t *testing.T) {
 					MatchesExact: true,
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "hello world",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "hello world",
 			expectedLevel: MatchingLevelMatchByBodyExact,
 			expectedError: false,
 		},
@@ -567,8 +568,8 @@ func TestMatchMockRequest(t *testing.T) {
 					Content: "data",
 				},
 			},
-			inputHeaders: map[string][]string{},
-			inputBody:    "data",
+			inputHeaders:  map[string][]string{},
+			inputBody:     "data",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: true,
 		},
@@ -578,8 +579,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"content-type": {"application/json"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Content-Type": {"application/json"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Content-Type": {"application/json"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelMatchByHeaders,
 			expectedError: false,
 		},
@@ -589,8 +590,8 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Accept": {"application/json", "text/plain"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Accept": {"application/json", "text/plain"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Accept": {"application/json", "text/plain"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelMatchByHeaders,
 			expectedError: false,
 		},
@@ -600,16 +601,18 @@ func TestMatchMockRequest(t *testing.T) {
 				Headers: map[string][]string{"Accept": {"application/json", "text/plain"}},
 				Body:    nil,
 			},
-			inputHeaders: map[string][]string{"Accept": {"application/json"}},
-			inputBody:    "",
+			inputHeaders:  map[string][]string{"Accept": {"application/json"}},
+			inputBody:     "",
 			expectedLevel: MatchingLevelNotMatched,
 			expectedError: false,
 		},
 	}
 
+	m := MockEndpointServiceImpl{}
+
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			level, err := matchMockRequest(tc.mockReq, tc.inputHeaders, tc.inputBody)
+			level, err := m.matchMockRequest(tc.mockReq, tc.inputHeaders, tc.inputBody)
 
 			assert.Equal(t, tc.expectedLevel, level)
 			if tc.expectedError {

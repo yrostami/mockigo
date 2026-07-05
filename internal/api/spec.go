@@ -77,6 +77,9 @@ func (r *MockEndpointRegistrationRequest) Validate() []error {
 		if r.Request.Body.Type == "xml" {
 			v.Check(util.IsValidXML(r.Request.Body.Content), "invalid XML", "request.body.content")
 		}
+		if r.Request.Body.Type == "form-urlencoded" {
+			v.Check(util.IsValidURLEncoded(r.Request.Body.Content), "invalid form-urlencoded", "request.body.content")
+		}
 	}
 
 	return v.errs

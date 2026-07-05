@@ -39,3 +39,8 @@ func stringSlicesEqual(a, b []string) bool {
 	}
 	return true
 }
+
+func IsValidURLEncoded(value string) bool {
+	_, err := url.ParseQuery(value)
+	return err == nil
+}

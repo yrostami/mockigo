@@ -9,11 +9,11 @@ import (
 const serveAPIPrefix = "/mock/"
 
 type MockEndpointHandler struct {
-	mockService *service.MockEndpointService
+	mockService service.MockEndpointService
 	mapper      MockEndpointHandlerDataMapper
 }
 
-func NewMockRequestHandler(mockService *service.MockEndpointService, mapper MockEndpointHandlerDataMapper) *MockEndpointHandler {
+func NewMockRequestHandler(mockService service.MockEndpointService, mapper MockEndpointHandlerDataMapper) *MockEndpointHandler {
 	return &MockEndpointHandler{
 		mockService: mockService,
 		mapper:      mapper,

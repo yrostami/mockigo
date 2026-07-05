@@ -164,3 +164,28 @@ func TestMatchUrlEncoded_Errors(t *testing.T) {
 		})
 	}
 }
+
+func TestIsValidURLEncoded(t *testing.T) {
+	tests := []struct {
+		name     string
+		value    string
+		expected bool
+	}{
+		{"valid simple", "a=1&b=2", true},
+		{"valid single pair", "key=value", true},
+		{"valid URL encoded", "name=John%20Doe", true},
+		{"valid key only", "flag=", true},
+		{"valid key without value", "flag", true},
+		{"valid empty string", "", true},
+		{"invalid hex escape", "a=%ZZ", false},
+		{"invalid percent at end", "a=%", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := IsValidURLEncoded(tt.value)
+			if result != tt.expected {
+				t.Errorf("IsValidURLEncoded(%q) = %v, want %v", tt.value, result, tt.expected)
+			}
+		})
+	}
+}
